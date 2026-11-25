@@ -1,0 +1,275 @@
+/* The add/edit wine form, loaded on top of app.css with the TomSelect and map
+   libraries the form uses. Controls themselves come from base.css; this file
+   lays the form out and makes TomSelect and the point picker match them. */
+@import "tom-select/dist/css/tom-select.default.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* ---- sections ------------------------------------------------------------ */
+
+/* Only the form's own sections: the map's attribution is a <details> too. */
+.wine-form > details {
+  margin-bottom: 0.9rem;
+  padding: 0 1.1rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.wine-form > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  padding: 0.5rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.12em;
+}
+
+.wine-form > details > summary::-webkit-details-marker { display: none; }
+
+.wine-form > details > summary::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.2rem;
+  border-right: 1.5px solid var(--burgundy);
+  border-bottom: 1.5px solid var(--burgundy);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.wine-form > details[open] > summary::after { transform: rotate(-135deg); }
+.wine-form > details[open] > summary { border-bottom: 1px solid var(--gold-soft); margin-bottom: 0.25rem; }
+
+.wine-form .form__stack { padding: 0.5rem 0 1.1rem; }
+
+.pairing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .pairing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.pairing-chip-wrap { min-width: 0; }
+
+.pairing-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pairing-chip__mark {
+  font-family: var(--serif);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.pairing-chip--good {
+  border-color: var(--burgundy);
+  border-width: 2px;
+  color: var(--burgundy);
+}
+
+.pairing-chip--great {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--paper);
+}
+
+.form .scan-tile { margin: 0; }
+.photo-field + .photo-field { margin-top: 0.25rem; }
+
+label.choice { min-height: var(--tap); align-items: center; }
+
+.existing-banner a { margin-left: 0.5rem; font-weight: 600; }
+
+.form-delete { margin-top: 1.5rem; text-align: center; }
+
+/* ---- TomSelect, to match the inputs ---------------------------------------- */
+.wine-form .ts-wrapper { width: 100%; margin-top: 0.25rem; }
+
+.wine-form .ts-wrapper .ts-control,
+.wine-form .ts-wrapper.single.input-active .ts-control,
+.wine-form .ts-wrapper .ts-control input,
+.wine-form .ts-dropdown,
+.wine-form .ts-dropdown .option,
+.wine-form .ts-dropdown .create {
+  font-family: var(--sans);
+  font-size: 16px;
+  color: var(--text);
+}
+
+.wine-form .ts-wrapper .ts-control,
+.wine-form .ts-wrapper.single.input-active .ts-control {
+  min-height: var(--tap);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  background: var(--field);
+  background-image: none;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/* A single TomSelect (Country) wears the same burgundy chevron as a select. */
+.wine-form .ts-wrapper.single .ts-control,
+.wine-form .ts-wrapper.single.input-active .ts-control {
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.75rem;
+  padding-right: 2.2rem !important; /* tom-select sets this with !important */
+}
+
+/* Its own grey triangle goes; the chevron above replaces it. */
+.wine-form .ts-wrapper.single .ts-control::after { display: none; }
+
+/* The empty choice reads like a select's "---------", not a faded hint. */
+.wine-form .ts-wrapper.single .ts-control input::placeholder {
+  color: var(--text);
+  opacity: 1;
+}
+
+.wine-form .ts-wrapper.focus .ts-control,
+.wine-form .ts-control:focus-within {
+  border-color: var(--burgundy);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.wine-form .ts-wrapper .ts-control input {
+  width: 0;
+  min-width: 1px;
+  min-height: 0;
+  flex: 1 0 auto;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.wine-form .ts-wrapper.multi .ts-control > div {
+  display: inline-flex;
+  align-items: center;
+  margin: 2px 4px 2px 0;
+  padding: 0.15rem 0.2rem 0.15rem 0.6rem;
+  background: var(--burgundy-tint);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.wine-form .ts-wrapper.multi .ts-control > div.active {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--paper);
+}
+
+.wine-form .ts-wrapper.plugin-remove_button .item .remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  margin-left: 0.25rem;
+  border-left: 0;
+  border-radius: 50%;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .wine-form .ts-wrapper.plugin-remove_button .item .remove:hover { background: var(--burgundy-tint); }
+}
+
+.wine-form .ts-dropdown {
+  margin-top: 4px;
+  background: var(--paper-raised);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  z-index: 25;
+}
+
+.wine-form .ts-dropdown .option,
+.wine-form .ts-dropdown .create,
+.wine-form .ts-dropdown .no-results {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0.4rem 0.8rem;
+}
+
+.wine-form .ts-dropdown .active { background: var(--burgundy-tint); color: var(--text); }
+
+.wine-form .ts-dropdown .option.selected { color: var(--burgundy); font-weight: 600; }
+
+/* ---- point picker ---------------------------------------------------------- */
+
+.point-picker {
+  height: 280px;
+  margin: 0.4rem 0 0.6rem;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  overflow: hidden;
+  isolation: isolate; /* keeps the map's controls under the sticky bar */
+}
+
+/* ---- type chips: radios that look like chips ------------------------------ */
+
+.choice-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.choice-chips + .choice-chips { margin-top: 0.5rem; }
+
+.form label.choice-chip {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  font-family: var(--sans);
+  font-style: normal;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.form label.choice-chip[hidden] { display: none; }
+
+/* The radio is invisible but covers its chip, so a tap lands on it; the
+   keyboard and screen readers use it as usual. */
+.choice-chip input {
+  position: absolute;
+  inset: -1px; /* over the chip's border too */
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* iOS zooms into smaller inputs */
+}
+
+.form label.choice-chip.is-on,
+.form label.choice-chip:has(input:checked) {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--paper);
+}
+
+.choice-chip:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--focus-ring); }

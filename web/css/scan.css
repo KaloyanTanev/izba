@@ -1,0 +1,316 @@
+/* The choice page, the label upload page and the waiting page. */
+
+/* ---- choice: rows like the start menu --------------------------------------- */
+
+.choose { max-width: 420px; margin: 0 auto; font-family: var(--serif); }
+
+.choose__row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 72px;
+  padding: 1.1rem 0.25rem;
+  border-top: 1px solid var(--gold-soft);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.choose__row:last-child { border-bottom: 1px solid var(--gold-soft); }
+@media (hover: hover) {
+  .choose__row:hover { background: var(--burgundy-tint); color: var(--text); }
+}
+
+.choose__row svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-width: 1.4;
+}
+
+.choose__row b { display: block; font-size: 1.1rem; font-weight: normal; }
+.choose__row span { font-style: italic; color: var(--muted); font-size: 0.9rem; }
+
+.choose__row--off { opacity: 0.5; pointer-events: none; }
+.choose__note { margin-top: 1.5rem; text-align: center; }
+
+/* ---- upload: two big photo tiles --------------------------------------------- */
+
+.scan-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+@media (min-width: 560px) {
+  .scan-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.scan-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 120px;
+  margin: 0;
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--paper-raised);
+  border: 1.5px dashed var(--gold);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scan-tile:focus-within { border-color: var(--burgundy); box-shadow: 0 0 0 3px var(--focus-ring); }
+@media (hover: hover) {
+  .scan-tile:hover { background: var(--burgundy-tint); }
+}
+
+.scan-tile--filled { border-style: solid; }
+
+.scan-tile svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-width: 1.4;
+}
+
+.scan-tile b {
+  font-family: var(--serif);
+  font-weight: normal;
+  font-size: 1.1rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.1em;
+  color: var(--text);
+}
+
+.scan-tile small {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* The real input covers the tile so a tap anywhere opens the camera. */
+.scan-tile input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.scan-tile .preview-img {
+  max-width: 100%;
+  max-height: 200px;
+  margin: 0.25rem 0 0;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.scan-tile .preview-img.hidden { display: none; }
+
+.scan-use { margin-top: 1rem; min-height: var(--tap); align-items: center; }
+
+.scan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.scan-actions .btn { flex: 1 1 10rem; }
+
+/* ---- waiting: a wine glass that slowly fills ------------------------------------ */
+
+.scan-wait { text-align: center; padding: 1.5rem 0 2rem; }
+
+.scan-wait__glass { width: 84px; height: 112px; margin: 0 auto 1rem; }
+
+.scan-wait__glass .outline {
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scan-wait__glass .wine {
+  fill: var(--burgundy);
+  opacity: 0.85;
+  animation: scan-fill 5s ease-in-out infinite alternate;
+}
+
+.scan-wait p {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+}
+
+@keyframes scan-fill {
+  from { transform: translateY(26px); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-wait__glass .wine { animation: none; transform: translateY(12px); }
+}
+
+.scan-done { max-width: 420px; margin: 0 auto; text-align: center; }
+
+/* ---- camera: a live square viewfinder ------------------------------------------- */
+
+.camera { max-width: 440px; margin: 0 auto; text-align: center; }
+
+.camera__step { margin: 0.25rem 0 0.75rem; font-family: var(--serif); }
+.camera__step p { margin: 0; }
+
+.camera__kicker {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--burgundy);
+}
+
+.camera__title { font-size: 1.35rem; letter-spacing: 0.03em; }
+.camera__hint { font-style: italic; color: var(--muted); }
+
+.camera__view {
+  position: relative;
+  /* Short enough that the shutter and the links under it stay above the
+     browser's toolbars: 19.5rem is the nav, the step text, the shutter and
+     the links, with a little room to spare. */
+  width: min(100%, max(12rem, calc(100svh - 19.5rem)));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #1e1712;
+}
+
+.camera__view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Corner guides, inset from the edge. */
+.camera__frame {
+  position: absolute;
+  inset: 9%;
+  border-radius: 10px;
+  pointer-events: none;
+  --c: rgb(255 255 255 / 0.85);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 28px 2px,
+    linear-gradient(var(--c), var(--c)) top left / 2px 28px,
+    linear-gradient(var(--c), var(--c)) top right / 28px 2px,
+    linear-gradient(var(--c), var(--c)) top right / 2px 28px,
+    linear-gradient(var(--c), var(--c)) bottom left / 28px 2px,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 28px,
+    linear-gradient(var(--c), var(--c)) bottom right / 28px 2px,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 28px;
+  background-repeat: no-repeat;
+}
+
+.camera__view--flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: camera-flash 0.35s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes camera-flash {
+  from { opacity: 0.8; }
+  to { opacity: 0; }
+}
+
+.camera__off,
+.camera__busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.5rem;
+  background: rgb(30 23 18 / 0.88);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+.camera__off.hidden,
+.camera__busy.hidden { display: none; }
+.camera__busy p { margin: 0; }
+
+.camera__spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgb(255 255 255 / 0.3);
+  border-top-color: var(--paper);
+  border-radius: 50%;
+  animation: camera-spin 0.9s linear infinite;
+}
+
+@keyframes camera-spin { to { transform: rotate(1turn); } }
+
+.camera__shutter {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 1rem auto 0;
+  padding: 0;
+  border: 4px solid var(--burgundy);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  box-shadow: inset 0 0 0 5px var(--paper-raised), inset 0 0 0 40px var(--burgundy);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.camera__shutter:active { transform: scale(0.94); }
+.camera__shutter:disabled { opacity: 0.4; cursor: default; }
+.camera__shutter:focus-visible { outline: none; box-shadow: inset 0 0 0 5px var(--paper-raised), inset 0 0 0 40px var(--burgundy), 0 0 0 4px var(--focus-ring); }
+
+.camera__links {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.camera__links.hidden { display: none; }
+
+.camera__links a,
+.camera__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 0.25rem;
+  border: none;
+  background: none;
+  color: var(--burgundy);
+  font: inherit;
+  font-family: var(--serif);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camera__view--flash::after, .camera__spinner { animation: none; }
+}

@@ -1,0 +1,62 @@
+package views
+
+// navTab is one tab of the top bar.
+type navTab struct{ Key, Href, Label string }
+
+var navTabs = []navTab{
+	{"map", "/map", "Map"},
+	{"cellar", "/cellar", "Cellar"},
+	{"add", "/wines/new", "Add wine"},
+}
+
+// tabAttrs marks the tab of the current page.
+func tabAttrs(key, active string) templ.Attributes {
+	if key == active {
+		return templ.Attributes{"aria-current": "page"}
+	}
+	return nil
+}
+
+templ Layout(p Page) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+			<meta name="theme-color" content="#fbf6ec"/>
+			<meta name="apple-mobile-web-app-capable" content="yes"/>
+			<meta name="mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-title" content={ SiteName }/>
+			<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+			<link rel="manifest" href="/manifest.webmanifest"/>
+			<link rel="apple-touch-icon" href="/static/icon-180.png"/>
+			<link rel="icon" href="/static/icon-180.png"/>
+			<title>{ p.Title } · { SiteName }</title>
+			<link rel="stylesheet" href="/static/dist/app.css"/>
+			for _, s := range p.Styles {
+				<link rel="stylesheet" href={ "/static/dist/" + s }/>
+			}
+			for _, s := range p.Scripts {
+				<script type="module" src={ "/static/dist/" + s }></script>
+			}
+		</head>
+		<body>
+			<div class="layout">
+				if p.Active != "" {
+					<nav class="topbar" aria-label="Main">
+						<a class="topbar__brand" href="/" aria-label={ SiteName + " – menu" }>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"></path></svg>
+							<span>{ SiteName }</span>
+						</a>
+						for _, t := range navTabs {
+							<a href={ templ.SafeURL(t.Href) } { tabAttrs(t.Key, p.Active)... }>{ t.Label }</a>
+						}
+					</nav>
+				}
+				<main class="main">
+					{ children... }
+				</main>
+			</div>
+		</body>
+	</html>
+}

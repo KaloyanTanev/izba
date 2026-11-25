@@ -1,0 +1,612 @@
+/*
+ * Base styles of the wine-label theme: reset, typography, links, buttons,
+ * chips, cards, toasts, the top bar and form controls. Classes for pages:
+ *
+ *   .page            Page column: centred, max 780px, safe-area padding.
+ *   .page-title      Small-caps serif heading with a burgundy rule under it.
+ *   .rule            A short burgundy rule (60px) to place by hand.
+ *   .caption         Serif italic muted label or hint.
+ *   .btn             Button or link-button, 44px tall. Add a variant:
+ *   .btn--primary    Burgundy fill.
+ *   .btn--quiet      Plain, gold outline.
+ *   .btn--danger     Red fill, for deletes.
+ *   .chip            Pill toggle (44px); .chip.is-on is the selected state.
+ *   .chip-row        A row of chips; scrolls sideways with a fade on a phone.
+ *   .tag             Read-only label; .tag--great for the best matches.
+ *   .card            Raised paper panel with a gold hairline.
+ *   .sheet           Bottom sheet under 768px, inline card from 768px up.
+ *     .sheet__handle   The grab bar at the top of a bottom sheet.
+ *     .sheet.is-open   Slides the sheet in (see web/ts/sheet.ts).
+ *   .toast           Message pill fixed above the bottom edge.
+ *   .topbar          The navigation bar (see layout.templ).
+ *
+ *   .form            Form wrapper: serif italic labels; .form__stack stacks
+ *                    fields, .form__row puts two side by side from 560px up.
+ *   .form-bar        Save/Cancel row; sticky above the safe area on a phone.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: normal;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  font-variant-caps: small-caps;
+  text-transform: lowercase;
+  margin: 1.2em 0 0.5em;
+}
+
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.1rem; }
+
+p { margin: 0 0 0.8em; }
+
+a { color: var(--burgundy); }
+@media (hover: hover) {
+  a:hover { color: var(--burgundy-dark); }
+}
+
+:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+
+table { border-collapse: collapse; }
+
+.hidden { display: none; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- layout ------------------------------------------------------------ */
+
+.layout { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+/* The centered content column. A page can go full width by setting
+   max-width: none (the map and the start menu do). */
+.main {
+  flex: 1;
+  align-self: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1140px;
+  padding: 0.5rem calc(1rem + var(--safe-right)) calc(3rem + var(--safe-bottom)) calc(1rem + var(--safe-left));
+}
+
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.page-title {
+  margin: 1.4rem 0 1.4rem;
+  text-align: center;
+  font-size: 1.6rem;
+}
+
+.page-title::after,
+.rule {
+  display: block;
+  content: "";
+  width: 60px;
+  height: 1px;
+  background: var(--burgundy);
+  margin: 0.6rem auto 0;
+}
+
+.caption {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---- top bar ------------------------------------------------------------ */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-height: calc(var(--topbar-h) + var(--safe-top));
+  padding: var(--safe-top) calc(0.5rem + var(--safe-right)) 0 calc(0.5rem + var(--safe-left));
+  background: var(--paper);
+  border-bottom: 1px solid var(--gold);
+}
+
+.topbar a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  padding: 0 0.7rem;
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--serif);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.1em;
+  font-size: 1.05rem;
+  border-bottom: 2px solid transparent;
+}
+
+.topbar a[aria-current="page"] {
+  color: var(--burgundy);
+  border-bottom-color: var(--burgundy);
+}
+
+.topbar__brand {
+  margin-right: auto;
+  gap: 0.5rem;
+}
+
+.topbar__brand svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--burgundy);
+  fill: none;
+  stroke-width: 1.4;
+}
+
+.topbar__brand span { display: none; }
+
+@media (min-width: 560px) {
+  .topbar__brand span { display: inline; }
+}
+
+/* ---- buttons ------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--tap);
+  padding: 0 1.1rem;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+.btn[disabled] { opacity: 0.5; cursor: default; }
+
+.btn--primary {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--paper);
+}
+
+.btn--quiet {
+  background: transparent;
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+.btn--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--paper);
+}
+
+
+/* Hover is only a bonus: touch screens get no sticky hover state. */
+@media (hover: hover) {
+  .btn:hover { background: var(--gold-soft); color: var(--text); }
+  .btn--primary:hover { background: var(--burgundy-dark); border-color: var(--burgundy-dark); color: var(--paper); }
+  .btn--danger:hover { background: var(--danger-dark); border-color: var(--danger-dark); color: var(--paper); }
+  .chip:not(.is-on):not(:disabled):hover { background: var(--burgundy-tint); }
+}
+
+/* ---- chips -------------------------------------------------------------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 0.85rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip.is-on {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--paper);
+}
+
+/* Nothing to show if picked (cellar_filters.ts). */
+.chip:disabled { opacity: 0.4; cursor: default; }
+
+/* A row of chips that scrolls sideways on a phone, with a fade at the right
+   edge to say so. Map and Cellar both use it. */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-right: 2rem;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip-row .chip { flex: none; }
+}
+
+/* Read-only label ("Great with", "Good with", grapes), not a toggle. */
+.tag {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0.35rem 0.35rem 0;
+  padding: 0.05rem 0.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 1rem;
+  font-size: 0.85rem;
+}
+
+.tag--great { border-color: var(--star-gold); color: var(--star-gold-dark); }
+
+/* ---- cards and sheets --------------------------------------------------- */
+
+.card {
+  background: var(--paper-raised);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.25rem;
+}
+
+.sheet {
+  background: var(--paper-raised);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+
+.sheet__handle { display: none; }
+
+@media (max-width: 767px) {
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    max-height: 85dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    padding: 0.5rem calc(1rem + var(--safe-right)) calc(1rem + var(--safe-bottom)) calc(1rem + var(--safe-left));
+    box-shadow: 0 -8px 24px rgba(58, 42, 32, 0.18);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 0.22s ease-out, visibility 0s linear 0.22s;
+  }
+
+  .sheet.is-open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.22s ease-out;
+  }
+
+  .sheet.is-dragging { transition: none; }
+
+  /* A 44px tap target around the visible bar. Only this strip is draggable
+     (touch-action), so a drag never scrolls or pans what is underneath. */
+  .sheet__handle {
+    display: block;
+    position: relative;
+    flex: none;
+    width: 100%;
+    height: var(--tap);
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sheet__handle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    width: 44px;
+    height: 5px;
+    margin-left: -22px;
+    border-radius: 3px;
+    background: var(--gold);
+  }
+}
+
+/* The one close control of every sheet: a round 44px "×". */
+.sheet__close {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--text);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---- toast -------------------------------------------------------------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + var(--safe-bottom));
+  z-index: 50;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content; /* left: 50% would otherwise halve the room for the text */
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.toast--error { background: var(--danger); }
+
+.toast button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---- form controls ------------------------------------------------------ */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* anything smaller makes iOS zoom the page on focus */
+  box-shadow: none;
+}
+
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.2rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.75rem;
+}
+
+input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+  font-size: 16px;
+}
+
+input[type="file"]::file-selector-button {
+  min-height: var(--tap);
+  margin-right: 0.6rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--burgundy);
+}
+
+textarea { min-height: 6rem; }
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--burgundy);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+input[aria-invalid="true"] { border-color: var(--danger); }
+
+label { display: block; }
+
+.form label {
+  margin: 0.6rem 0 0.2rem;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* A fieldset of choices, labelled like the other fields. */
+.choice-field { margin: 0; padding: 0; border: none; min-width: 0; }
+
+.choice-field legend {
+  padding: 0;
+  margin: 0 0 0.3rem;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+label.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
+  margin: 0.3rem 0;
+  font-style: normal;
+  font-family: var(--sans);
+  color: var(--text);
+}
+
+.choice__input { flex-shrink: 0; margin-top: 0.2rem; }
+
+.form__stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.error-box {
+  background: var(--danger-tint);
+  color: var(--danger);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.field-error { color: var(--danger); font-weight: bold; margin: 0.25rem 0 0; font-size: 0.85rem; }
+
+/* ---- form layout --------------------------------------------------------- */
+
+/* Two to a row from tablet width up; one column on a phone. */
+.form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 560px) {
+  .form__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+.field { min-width: 0; }
+.field label { margin-top: 0; }
+/* Plain forms (rack) stack their fields; the wine form spaces its own. */
+.form > .field { margin-bottom: 1rem; }
+
+/* ---- submit bar ----------------------------------------------------------- */
+
+.form-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 1.2rem 0;
+}
+
+.form-bar .btn { flex: 0 0 auto; }
+
+@media (max-width: 767px) {
+  .form-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 1rem calc(-1rem - var(--safe-right)) 0 calc(-1rem - var(--safe-left));
+    padding: 0.6rem calc(1rem + var(--safe-right)) calc(0.6rem + var(--safe-bottom)) calc(1rem + var(--safe-left));
+    background: var(--paper);
+    border-top: 1px solid var(--gold);
+  }
+
+  .form-bar .btn { flex: 1 1 0; }
+}
+
+/* Map zoom buttons are a 44px tap target. MapLibre's sheet loads after this
+   one, hence the longer selector. */
+.maplibregl-map .maplibregl-ctrl-group button {
+  width: var(--tap);
+  height: var(--tap);
+}
+
+/* Shown in place of a map when the browser has no WebGL. */
+.map-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+}

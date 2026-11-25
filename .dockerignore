@@ -1,0 +1,10 @@
+.git
+node_modules
+data
+e2e
+test-results
+playwright-report
+**/.DS_Store
+internal/web/static/dist/*
+!internal/web/static/dist/.keep
+.env

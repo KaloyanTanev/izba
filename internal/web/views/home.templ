@@ -1,0 +1,34 @@
+package views
+
+var homeChips = [][2]string{
+	{"red", "Red"}, {"white", "White"}, {"rose", "Rosé"}, {"orange", "Orange"},
+	{"sparkling", "Sparkling"}, {"dessert", "Dessert"}, {"fortified", "Fortified"},
+}
+
+templ Home(p HomePage) {
+	@Layout(p.Page) {
+		<div class="home">
+			<div id="map" class="home__map" data-style={ p.MapStyle }></div>
+			<aside id="list-pane" class="home__list" data-snap="50">
+				<button type="button" class="sheet__handle" id="list-handle" aria-label="Resize the wine list"></button>
+				<div class="home__filters">
+					<label class="visually-hidden" for="wine-search">Search</label>
+					<input id="wine-search" type="search" placeholder="Search wines" autocomplete="off"/>
+					<div class="chip-row home__chips" id="type-chips">
+						for _, c := range homeChips {
+							<button type="button" class="chip home__chip" data-type={ c[0] } aria-pressed="false">{ c[1] }</button>
+						}
+					</div>
+					<label class="home__finished">
+						<input type="checkbox" id="show-finished"/>
+						Show finished
+					</label>
+				</div>
+				<p id="list-count" class="home__count"></p>
+				<ul id="wine-list" class="home__rows"></ul>
+			</aside>
+			<section id="panel" class="sheet home__panel" aria-label="Wine details"></section>
+		</div>
+		<div id="toast"></div>
+	}
+}

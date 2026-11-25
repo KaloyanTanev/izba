@@ -1,0 +1,58 @@
+/* Rack slot picker (web/ts/slot_picker.ts): quantity controls and the slot grid. */
+.slots { min-width: 0; max-width: 100%; margin: 0.75rem 0 1.25rem; }
+
+.slots__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+/* An id, to outrank the full-width input rule in base.css. */
+#slot-quantity { width: 5.5rem; }
+
+.slots__count { font-family: var(--serif); font-style: italic; font-size: 0.9rem; color: var(--muted); }
+
+.slots__scroll {
+  max-height: 60vh;
+  overflow: auto;
+  margin-top: 0.75rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.slots__table { min-width: 100%; border-collapse: separate; border-spacing: 3px; }
+
+.slots__table th {
+  position: sticky;
+  z-index: 1;
+  padding: 0 0.35rem;
+  background: var(--paper-raised);
+  font: 0.8rem var(--serif);
+  color: var(--muted);
+}
+.slots__table thead th { top: 0; }
+.slots__table tbody th { left: 0; text-align: right; }
+.slots__table thead th:first-child { left: 0; z-index: 2; }
+
+.slots__slot {
+  display: block;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--gold-soft);
+  border-radius: 50%;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slots__slot--taken {
+  border-color: var(--bottle-edge);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.35), transparent 45%), var(--bottle);
+  cursor: not-allowed;
+}
+
+.slots__slot--picked {
+  border-color: var(--burgundy);
+  background: var(--burgundy-tint);
+  box-shadow: 0 0 0 2px var(--paper-raised), 0 0 0 4px var(--burgundy);
+}
+
+/* A short row of a staggered rack: its slots sit in the gaps of the row below
+   (half a slot plus half the 3px spacing). */
+.slots__row--short .slots__slot { transform: translateX(calc(50% + 1.5px)); }

@@ -1,0 +1,153 @@
+package views
+
+templ detail(label, value string) {
+	if value != "" {
+		<div class="panel__row"><dt>{ label }</dt><dd>{ value }</dd></div>
+	}
+}
+
+templ chips(label string, values []string, class string) {
+	if len(values) > 0 {
+		<div class="panel__row">
+			<dt>{ label }</dt>
+			<dd>
+				for _, v := range values {
+					<span class={ "tag", class }>{ v }</span>
+				}
+			</dd>
+		</div>
+	}
+}
+
+templ Panel(p PanelData) {
+	<article class="panel" data-wine-id={ p.WineID }>
+		<div class="panel__bar">
+			<button type="button" class="sheet__close" data-panel-close aria-label="Close">×</button>
+		</div>
+		{{ photos := photoKinds(p.Wine) }}
+		if len(photos) > 0 {
+			<div class="panel__photos">
+				<a href={ templ.SafeURL(photos[0].URL) } target="_blank" rel="noopener">
+					<img src={ photos[0].URL } alt={ photos[0].Label + " of " + p.Wine.Name } loading="lazy"/>
+				</a>
+				if len(photos) > 1 {
+					<p>
+						for _, ph := range photos[1:] {
+							<a href={ templ.SafeURL(ph.URL) } target="_blank" rel="noopener">{ ph.Label }</a>
+						}
+					</p>
+				}
+			</div>
+		}
+		<header class="panel__head">
+			<h2>{ p.Wine.Name }</h2>
+			<p class="panel__sub">
+				if p.Wine.Year != nil {
+					{ itoa(*p.Wine.Year) } ·
+				}
+				{ typeLine(p.Wine) }
+			</p>
+			<span class="rule"></span>
+		</header>
+		<dl class="panel__details">
+			@detail("Country", countryLine(p.Wine.Country))
+			if p.Wine.PDORegion != nil {
+				<div class="panel__row">
+					<dt>Region</dt>
+					<dd>
+						{ p.Wine.PDORegion.String() }
+						if p.Wine.PDORegion.RegisterURL != "" {
+							<a href={ templ.SafeURL(p.Wine.PDORegion.RegisterURL) } target="_blank" rel="noopener">EU register</a>
+						}
+						if note := regionSourceNote(p.Wine.PDORegionSource); note != "" {
+							<small class="panel__note">{ note }</small>
+						}
+					</dd>
+				</div>
+			} else {
+				@detail("Region", p.Wine.Region)
+			}
+			@detail("Appellation", p.Wine.Appellation)
+			if p.Wine.Winery != nil {
+				@detail("Winery", p.Wine.Winery.Name)
+				@detail("Address", p.Wine.Winery.Address)
+			}
+			@chips("Grapes", p.Wine.Grapes, "")
+			if p.Wine.ABV != nil {
+				@detail("ABV", fmtFloat(*p.Wine.ABV)+"%")
+			}
+			@detail("Size", sizeLabel(p.Wine.SizeLiters))
+			@chips("Attributes", p.Wine.Attributes, "")
+			@chips("Vineyards", p.Wine.Vineyards, "")
+			@detail("Body", scaleLabel(p.Wine.Body))
+			@detail("Acidity", scaleLabel(p.Wine.Acidity))
+			@detail("Tannin", scaleLabel(p.Wine.Tannin))
+			@detail("Sweetness", scaleLabel(sweetness(p.Wine)))
+			@detail("Serving temperature", tempRange(p.Wine.ServingTempMin, p.Wine.ServingTempMax))
+			if p.Wine.DecantMinutes != nil {
+				@detail("Decant", itoa(*p.Wine.DecantMinutes)+" min")
+			}
+			@detail("Drinking window", drinkWindow(p.Wine.DrinkFrom, p.Wine.DrinkUntil))
+			@detail("Barrel aging", monthsLabel(p.Wine.BarrelMonths, p.Wine.BarrelSource))
+			@detail("Bottle aging", monthsLabel(p.Wine.BottleMonths, p.Wine.BottleSource))
+			@chips("Great with", foodLabels(p.Wine.PairingsGreat), "tag--great")
+			@chips("Good with", foodLabels(p.Wine.PairingsGood), "")
+			@chips("Food", p.Wine.FoodPairings, "")
+			@detail("Tasting notes", p.Wine.TastingNotes)
+			if p.Wine.PriceCents != nil {
+				@detail("Price", euro(*p.Wine.PriceCents))
+			}
+			@chips("Source", p.Wine.Sources, "")
+			@detail("Rating", scaleLabel(p.Wine.Rating))
+			@detail("Comment", p.Wine.Comment)
+		</dl>
+		<h3 class="panel__heading">Bottles</h3>
+		if len(p.Wine.Bottles) == 0 {
+			<p class="panel__empty">No bottles left.</p>
+		} else {
+			<ul class="panel__bottles">
+				for _, b := range p.Wine.Bottles {
+					<li>
+						<span>{ slotLabel(b) }</span>
+						<form method="post" action={ templ.SafeURL("/bottles/" + idStr(b.ID) + "/drink") } data-bottle-action>
+							<button type="submit" class="btn btn--primary">Drank it</button>
+						</form>
+						<form method="post" action={ templ.SafeURL("/bottles/" + idStr(b.ID) + "/remove") } data-bottle-action>
+							<button type="submit" class="btn btn--quiet">Remove</button>
+						</form>
+					</li>
+				}
+			</ul>
+		}
+		if p.RacksJSON != "" {
+			<details class="panel__add" open?={ p.OpenAdd }>
+				<summary>Add bottles</summary>
+				<form method="post" action="/bottles" id="add-bottles-form" data-add-bottles>
+					<input type="hidden" name="wine_id" value={ p.WineID }/>
+					<p id="add-error" class="field-error" role="alert">{ p.SlotError }</p>
+					<div id="slot-picker" class="slots" data-racks={ p.RacksJSON }>
+						<label for="slot-rack">Rack</label>
+						<select id="slot-rack" name="rack_id"></select>
+						<div class="slots__controls">
+							<label for="slot-quantity">Quantity</label>
+							<input id="slot-quantity" type="number" min="1" value="1"/>
+							<button type="button" id="slot-autofill" class="btn btn--quiet">Auto-fill</button>
+							<span id="slot-count" class="slots__count"></span>
+						</div>
+						<div class="slots__scroll"><table id="slot-table" class="slots__table"></table></div>
+						<input type="hidden" id="slots" name="slots" value="[]"/>
+					</div>
+					<label for="add-price">Price (€, optional)</label>
+					<input id="add-price" name="price" inputmode="decimal" autocomplete="off"/>
+					<button type="submit" class="btn btn--primary panel__submit">Add bottles</button>
+				</form>
+			</details>
+		}
+		<div class="panel__actions">
+			<a class="btn btn--quiet" href={ templ.SafeURL("/wines/" + p.WineID + "/edit") }>Edit</a>
+			<form method="post" action={ templ.SafeURL("/wines/" + p.WineID + "/delete") } onsubmit="return confirm('Delete this wine and its bottles?')">
+				<button type="submit" class="btn btn--danger">Delete wine</button>
+			</form>
+		</div>
+	</article>
+}

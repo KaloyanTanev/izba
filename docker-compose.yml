@@ -1,0 +1,14 @@
+name: izba
+
+services:
+  app:
+    build: .
+    image: izba
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      - ./data:/data
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

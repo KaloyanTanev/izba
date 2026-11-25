@@ -1,0 +1,16 @@
+{
+  "name": "izba",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Front-end sources for Izba; bundled by cmd/assets",
+  "license": "MIT",
+  "dependencies": {
+    "maplibre-gl": "^6.19.0",
+    "tom-select": "^2.7.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.7"
+  }
+}

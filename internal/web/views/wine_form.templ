@@ -1,0 +1,318 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/KaloyanTanev/izba/internal/vocab"
+)
+
+templ fieldError(f FormPage, name string) {
+	if f.Err(name) != "" {
+		<p class="field-error" role="alert">{ f.Err(name) }</p>
+	}
+}
+
+templ textField(f FormPage, name, label string, attrs templ.Attributes) {
+	<div class="field">
+		<label for={ name }>{ label }</label>
+		<input id={ name } name={ name } value={ f.Val(name) } { attrs... }/>
+		@fieldError(f, name)
+	</div>
+}
+
+templ numField(f FormPage, name, label string) {
+	@textField(f, name, label, templ.Attributes{"type": "text", "inputmode": "decimal"})
+}
+
+// selectField renders a plain or TomSelect select. tom is "", "single",
+// "single-create" or "multi-create".
+templ selectField(f FormPage, name, label, tom string, opts []Option, required bool) {
+	<div class="field">
+		<label for={ name }>{ label }</label>
+		<select
+			id={ name }
+			name={ name }
+			if required {
+				required
+			}
+			if tom != "" {
+				data-tom={ tom }
+			}
+			if tom == "multi-create" {
+				multiple
+			}
+		>
+			if tom != "multi-create" {
+				<option value="">---------</option>
+			}
+			for _, o := range opts {
+				<option
+					value={ o.Value }
+					if tom == "multi-create" && f.Has(name, o.Value) {
+						selected
+					}
+					if tom != "multi-create" && f.Val(name) == o.Value {
+						selected
+					}
+				>{ o.Label }</option>
+			}
+		</select>
+		@fieldError(f, name)
+	</div>
+}
+
+// choiceChip is one radio of a chip group.
+templ choiceChip(name string, e vocab.Entry, checked bool, attrs templ.Attributes) {
+	<label class="chip choice-chip" { attrs... }>
+		<input type="radio" name={ name } value={ e.Code } checked?={ checked }/>
+		{ e.Label }
+	</label>
+}
+
+// typeField is a wine's type as a colour plus a style (vocab.TypeOf), and
+// the subtype that combination offers. form.ts shows only the chosen
+// type's subtypes and hides the row when it has none.
+templ typeField(f FormPage) {
+	<fieldset class="field choice-field">
+		<legend>Type</legend>
+		<div class="choice-chips" role="radiogroup" aria-label="Colour">
+			for _, c := range vocab.Colours {
+				@choiceChip("colour", c, f.Val("colour") == c.Code, nil)
+			}
+		</div>
+		<div class="choice-chips" role="radiogroup" aria-label="Style">
+			for _, st := range vocab.WineStyles {
+				@choiceChip("style", st, formStyle(f) == st.Code, nil)
+			}
+		</div>
+		@fieldError(f, "wine_type")
+	</fieldset>
+	<fieldset id="subtype-field" class={ "field", "choice-field", templ.KV("hidden", len(vocab.SubtypesOf(formType(f))) == 0) }>
+		<legend>Made as</legend>
+		<div class="choice-chips" role="radiogroup" aria-label="Made as">
+			for _, t := range vocab.WineTypes {
+				for _, o := range vocab.SubtypesOf(t.Code) {
+					@choiceChip("subtype", o, f.Val("subtype") == o.Code, subtypeAttrs(t.Code, o.Code))
+				}
+			}
+		</div>
+		@fieldError(f, "subtype")
+	</fieldset>
+}
+
+templ photoField(f FormPage, p PhotoView) {
+	<div class="field photo-field">
+		<label class={ "scan-tile", templ.KV("scan-tile--filled", p.URL != "") } for={ "photo_" + p.Kind }>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ iconCamera }></path></svg>
+			<b>{ photoTileLabel(p.Kind, p.Label) }</b>
+			<small>tap to take or pick a photo</small>
+			<img
+				id={ "photo_" + p.Kind + "-preview" }
+				class={ "preview-img", templ.KV("hidden", p.URL == "") }
+				if p.URL != "" {
+					src={ p.URL }
+				}
+				alt={ photoTileLabel(p.Kind, p.Label) + " preview" }
+			/>
+			<input id={ "photo_" + p.Kind } type="file" name={ "photo_" + p.Kind } accept="image/*" data-preview={ "photo_" + p.Kind + "-preview" }/>
+		</label>
+		if p.URL != "" {
+			<label class="choice">
+				<input class="choice__input" type="checkbox" name={ "clear_" + p.Kind } value="on"/>
+				Remove this photo
+			</label>
+		}
+		@fieldError(f, "photo_"+p.Kind)
+	</div>
+}
+
+// pairingChip is one food category: a button that cycles none, good, great.
+// The value travels in the hidden input, so the POST is unchanged.
+templ pairingChip(f FormPage, code string) {
+	<div class="pairing-chip-wrap">
+		<input type="hidden" name={ "pairing_" + code } value={ f.Val("pairing_" + code) }/>
+		<button
+			type="button"
+			class={ "pairing-chip", pairingClass(f.Val("pairing_" + code)) }
+			data-pairing={ code }
+			data-label={ foodLabel(code) }
+			aria-pressed={ pairingPressed(f.Val("pairing_" + code)) }
+			aria-label={ pairingAria(foodLabel(code), f.Val("pairing_"+code)) }
+		>
+			<span>{ foodLabel(code) }</span>
+			<em class="pairing-chip__mark" aria-hidden="true">{ pairingMark(f.Val("pairing_" + code)) }</em>
+		</button>
+	</div>
+}
+
+templ hidden(name, value string) {
+	<input type="hidden" name={ name } value={ value }/>
+}
+
+templ WineForm(f FormPage) {
+	@Layout(f.Page) {
+		<div class="page">
+			<h1 class="page-title">{ f.Title }</h1>
+			if f.Banner != "" {
+				<div class="error-box existing-banner" role="alert">
+					{ f.Banner }
+					if f.DuplicateID != 0 {
+						<a href={ templ.SafeURL(fmt.Sprintf("/map?wine=%d", f.DuplicateID)) }>Open it</a>
+					}
+				</div>
+			}
+			<form class="form wine-form" method="post" action={ templ.SafeURL(f.Action) } enctype="multipart/form-data">
+				@hidden("scan", f.ScanToken)
+				@hidden("pdo_region_source", f.Val("pdo_region_source"))
+				@hidden("location_source", f.Val("location_source"))
+				@hidden("new_winery_location", f.Val("new_winery_location"))
+				@hidden("orig_pdo_region", f.Val("orig_pdo_region"))
+				@hidden("orig_location", f.Val("orig_location"))
+				<details open?={ f.Open("details") }>
+					<summary>Details</summary>
+					<div class="form__stack">
+						@textField(f, "name", "Name", templ.Attributes{"type": "text", "required": true, "maxlength": "255"})
+						@typeField(f)
+						@selectField(f, "category", "Sweetness", "", categories, false)
+						@selectField(f, "country", "Country", "single", f.Countries, true)
+						@selectField(f, "size", "Size (litres)", "single-create", f.Sizes, true)
+						@selectField(f, "grapes", "Grapes", "multi-create", f.Lookups["grapes"], false)
+						@selectField(f, "attributes", "Attributes", "multi-create", f.Lookups["attributes"], false)
+						<div class="form__row">
+							@numField(f, "year", "Year")
+							@numField(f, "abv", "ABV (%)")
+						</div>
+					</div>
+				</details>
+				<details open?={ f.Open("characteristics") }>
+					<summary>Characteristics</summary>
+					<div class="form__stack">
+						<div class="form__row">
+							@selectField(f, "body", "Body (1-5)", "", scale, false)
+							@selectField(f, "acidity", "Acidity (1-5)", "", scale, false)
+						</div>
+						@selectField(f, "tannin", "Tannin (1-5)", "", scale, false)
+						<div class="form__row">
+							@numField(f, "barrel_months", "Barrel ageing (months)")
+							@selectField(f, "barrel_source", "Barrel ageing source", "", ageSources, false)
+						</div>
+						<div class="form__row">
+							@numField(f, "bottle_months", "Bottle ageing (months)")
+							@selectField(f, "bottle_source", "Bottle ageing source", "", ageSources, false)
+						</div>
+					</div>
+				</details>
+				<details open?={ f.Open("origin") }>
+					<summary>Origin</summary>
+					<div class="form__stack">
+						@selectField(f, "winery", "Winery", "single", f.Wineries, false)
+						if f.NewWinery.Show {
+							<label class="choice">
+								<input class="choice__input" type="checkbox" name="create_winery" value="on" checked?={ f.NewWinery.Checked }/>
+								{ "Create winery: " + f.NewWinery.Name + newWineryPlace(f.NewWinery) }
+							</label>
+							@hidden("new_winery_name", f.NewWinery.Name)
+							@hidden("new_winery_address", f.NewWinery.Address)
+						}
+						<div id="pdo-field" data-pdo-countries={ f.PDOCountries }>
+							@selectField(f, "pdo_region", "PDO region", "single", f.PDO, false)
+						</div>
+						<div id="free-region">
+							@selectField(f, "region", "Region", "single-create", f.Lookups["region"], false)
+						</div>
+						@selectField(f, "vineyards", "Vineyards", "multi-create", f.Lookups["vineyards"], false)
+						@selectField(f, "appellation", "Appellation", "single-create", f.Lookups["appellation"], false)
+						<div class="field">
+							<label for="point-picker">Map point</label>
+							<div id="point-picker" class="point-picker" data-style={ f.MapStyle }></div>
+							<input type="hidden" id="location" name="location" value={ f.Val("location") }/>
+							<button type="button" id="point-picker-clear" class="btn btn--quiet">Clear point</button>
+							@fieldError(f, "location")
+						</div>
+					</div>
+				</details>
+				<details open?={ f.Open("purchase") }>
+					<summary>Purchase</summary>
+					<div class="form__stack">
+						@selectField(f, "sources", "Source", "multi-create", f.Lookups["sources"], false)
+						@numField(f, "price", "Price (€)")
+					</div>
+				</details>
+				<details open?={ f.Open("pairing") }>
+					<summary>Pairing &amp; notes</summary>
+					<div class="form__stack">
+						<div class="field">
+							<label>Food categories</label>
+							<div class="pairing-grid">
+								for _, c := range vocab.FoodCategories.Codes() {
+									@pairingChip(f, c)
+								}
+							</div>
+							<p class="caption">Tap to cycle: none, good, great.</p>
+							@fieldError(f, "pairings")
+						</div>
+						@selectField(f, "food_pairings", "Food pairings", "multi-create", f.Lookups["food_pairings"], false)
+						<div class="form__row">
+							@numField(f, "serving_temp_min", "Serving temperature min (°C)")
+							@numField(f, "serving_temp_max", "Serving temperature max (°C)")
+						</div>
+						@numField(f, "decant_minutes", "Decant (minutes)")
+						<div class="form__row">
+							@numField(f, "drink_from", "Drink from (year)")
+							@numField(f, "drink_until", "Drink until (year)")
+						</div>
+						@textField(f, "drink_by", "Drink by", templ.Attributes{"type": "date"})
+						@selectField(f, "rating", "Rating (1-5)", "", scale, false)
+						<div class="field">
+							<label for="tasting_notes">Tasting notes</label>
+							<textarea id="tasting_notes" name="tasting_notes" rows="4">{ f.Val("tasting_notes") }</textarea>
+						</div>
+						<div class="field">
+							<label for="comment">Comment</label>
+							<textarea id="comment" name="comment" rows="3">{ f.Val("comment") }</textarea>
+						</div>
+					</div>
+				</details>
+				<details open?={ f.Open("photos") }>
+					<summary>Photos</summary>
+					<div class="form__stack">
+						for _, p := range f.Photos {
+							@photoField(f, p)
+						}
+						@fieldError(f, "photos")
+					</div>
+				</details>
+				if f.RacksJSON != "" {
+					<details open?={ f.Open("bottles") }>
+						<summary>Bottles</summary>
+						<div class="form__stack">
+							<div id="slot-picker" class="slots" data-racks={ f.RacksJSON }>
+								<div class="field">
+									<label for="slot-rack">Rack</label>
+									<select id="slot-rack" name="rack" data-selected={ f.Val("rack") }></select>
+								</div>
+								<div class="slots__controls">
+									<input id="slot-quantity" type="number" min="1" value="1" aria-label="Quantity" />
+									<button type="button" id="slot-autofill" class="btn btn--quiet">Fill free slots</button>
+									<span id="slot-count" class="slots__count"></span>
+								</div>
+								<div class="slots__scroll"><table id="slot-table" class="slots__table"></table></div>
+								<input type="hidden" id="slots" name="slots" value={ slotsValue(f) }/>
+							</div>
+							@fieldError(f, "slots")
+						</div>
+					</details>
+				}
+				<div class="form-bar">
+					<a class="btn btn--quiet" href="/map">Cancel</a>
+					<button type="submit" class="btn btn--primary">Save</button>
+				</div>
+			</form>
+			if f.Edit {
+				<form class="form-delete" method="post" action={ templ.SafeURL(f.Action + "/delete") } onsubmit="return confirm('Delete this wine and its bottles?')">
+					<button type="submit" class="btn btn--danger">Delete wine</button>
+				</form>
+			}
+		</div>
+	}
+}

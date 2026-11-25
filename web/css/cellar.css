@@ -1,0 +1,315 @@
+/* The Cellar page: the filter card (beside the racks on a wide screen),
+   stacked rack cards, circles and the bottle card. Sheets come from base.css
+   (.sheet). Every
+   occupied circle is the same colour; the wine type never sets one. */
+
+.cellar-page { max-width: 780px; }
+
+.cellar-meta {
+  margin: 0 0 1rem;
+  text-align: center;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+}
+
+.cellar-empty { text-align: center; margin: 2rem 0; }
+
+.cellar-add { text-align: center; margin: 1.5rem 0 0; }
+
+/* ---- layout: filters beside the racks on a wide screen ----------------- */
+
+@media (min-width: 900px) {
+  .cellar-page:has(.cellar) { max-width: 1180px; }
+  .cellar {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  /* Each rack card is as wide as its grid; narrow racks sit side by side. */
+  #cellar-racks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.25rem; }
+  #cellar-racks > .cellar-rack { margin-top: 0; width: fit-content; max-width: 100%; }
+}
+
+/* ---- the filter card ----------------------------------------------------- */
+
+.filter-card {
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  padding: 0.25rem 0.85rem;
+}
+
+/* The kind's name sits above its chips, so the chips get the full width. */
+.filter-line {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--gold-soft);
+}
+
+.filter-line:last-child { border-bottom: none; }
+
+.filter-line__name {
+  padding-top: 0.1rem;
+  font-family: var(--serif);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.filter-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* A follow-up, indented under what it refines. */
+.filter-sub {
+  margin: 0.5rem 0 0 0.15rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--gold-soft);
+}
+
+/* In a chip row it takes a line of its own, right under its chip. */
+.filter-chips > .filter-sub { flex-basis: 100%; margin: 0.1rem 0 0.3rem 0.15rem; }
+
+.filter-sub[hidden] { display: none; }
+
+.filter-hint {
+  margin: 0.2rem 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.filter-hint[hidden] { display: none; }
+
+.filter-sub__label {
+  margin: 0 0 0.3rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.filter-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.filter-slider[hidden] { display: none; }
+.filter-slider input[type="range"] { flex: 1; min-width: 0; min-height: var(--tap); accent-color: var(--burgundy); }
+.filter-slider__name { flex: none; width: 4.6rem; }
+.filter-slider__end { flex: none; color: var(--muted); font-size: 0.8rem; }
+
+.filter-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.4rem 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+}
+
+.filter-status[hidden] { display: none; }
+
+/* ---- a rack -------------------------------------------------------------- */
+
+.cellar-rack { margin-top: 1.25rem; padding: 0.9rem 1rem 1rem; min-width: 0; }
+
+.cellar-rack__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cellar-rack__head h2 { margin: 0; font-size: 1.1rem; letter-spacing: 0.14em; }
+
+.cellar-rack__edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  justify-content: center;
+  margin: -0.6rem 0;
+  padding: 0 0.25rem;
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+.cellar-rack__caption { margin: 0 0 0.6rem; }
+.cellar-rack__caption + .cellar-rack__desc { margin: -0.3rem 0 0.6rem; font-size: 0.85rem; }
+
+/* The frame hugs the grid; a rack wider than the card scrolls inside it. */
+.cellar-rack__scroll {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  background: var(--paper-raised);
+}
+
+.rack-grid {
+  --slot: 44px;
+  --axis: 28px;
+  --gap: 8px;
+  display: grid;
+  grid-template-columns: var(--axis) repeat(var(--cols), var(--slot));
+  gap: var(--gap);
+  width: max-content;
+  padding: 10px 14px 12px 0;
+}
+
+.rack-grid__axis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.rack-grid__axis--row,
+.rack-grid__axis--corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper-raised);
+}
+
+.slot {
+  position: relative;
+  width: var(--slot);
+  height: var(--slot);
+  padding: 0;
+  border: 1px solid var(--bottle-edge);
+  border-radius: 50%;
+  background-color: var(--bottle);
+  background-image: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s;
+}
+
+.slot--empty {
+  border: 1.5px solid var(--gold-soft);
+  background: transparent;
+}
+
+/* A short row of a staggered rack: its bottles lie in the gaps below. */
+.slot--shifted { transform: translateX(calc((var(--slot) + var(--gap)) / 2)); }
+
+.slot--off { opacity: 0.2; }
+
+.slot--selected {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--paper-raised), 0 0 0 4px var(--burgundy);
+}
+
+.slot--target {
+  border: 1.5px dashed var(--burgundy);
+  background: var(--burgundy-tint);
+}
+
+@media (max-width: 767px) {
+  .cellar-rack { padding: 0.7rem 0.5rem 0.75rem; }
+  .cellar-rack__head,
+  .cellar-rack__caption { padding: 0 0.35rem; }
+  .rack-grid {
+    --slot: 40px;
+    --axis: 22px;
+    --gap: 3px;
+    padding-right: 6px;
+  }
+}
+
+/* ---- the bottle card (a sheet on a phone) -------------------------------- */
+
+.detail { margin-top: 0.9rem; }
+
+@media (min-width: 768px) {
+  .detail:not(.is-open) { display: none; }
+  .sheet__head .sheet__close { margin-left: auto; }
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sheet__title { margin: 0; font-size: 1.1rem; }
+
+.bottle-card__top { display: flex; align-items: flex-start; gap: 0.9rem; }
+.bottle-card__thumb { width: 48px; height: 88px; object-fit: cover; border-radius: 6px; background: var(--gold-soft); flex: none; }
+.bottle-card__title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bottle-card__name { margin: 0; font-size: 1.15rem; }
+.bottle-card__title .caption { margin: 0.2rem 0 0; }
+
+.bottle-card__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.bottle-card__fields dt {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.bottle-card__fields dd { margin: 0; }
+.bottle-card__field--wide { grid-column: 1 / -1; }
+
+.bottle-card__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.bottle-card__more { margin-top: 0.5rem; }
+.bottle-card__more summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; color: var(--muted); font-family: var(--serif); font-style: italic; }
+
+.cellar__match .tag { white-space: nowrap; }
+
+.put__results { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; margin: 0.6rem 0; }
+
+.detail > input[type="search"] { margin-top: 0.4rem; }
+
+/* ---- move bar ------------------------------------------------------------ */
+
+.move-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(1rem + var(--safe-bottom));
+  z-index: 35;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.move-bar[hidden] { display: none; }
+
+/* Room under the last rack so the bar never covers a slot you need to tap. */
+body.is-moving .main { padding-bottom: calc(6rem + var(--safe-bottom)); }
+.move-bar .btn { color: var(--paper); border-color: var(--gold); }
+@media (hover: hover) {
+  .move-bar .btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--paper); }
+}

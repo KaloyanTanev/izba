@@ -1,0 +1,71 @@
+/* The start menu: a wine label. */
+.main:has(.menu) {
+  max-width: none;
+  padding: 0;
+  align-self: stretch;
+}
+
+.menu {
+  position: relative;
+  min-height: 100dvh;
+  padding: calc(4.5rem + var(--safe-top)) calc(2rem + var(--safe-right)) calc(2rem + var(--safe-bottom)) calc(2rem + var(--safe-left));
+  font-family: var(--serif);
+}
+
+.menu__frame {
+  position: fixed;
+  inset: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+
+.menu__inner { max-width: 420px; margin: 0 auto; }
+
+.menu h1 {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 1.75rem;
+  font-variant-caps: normal;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.menu .rule { margin: 10px auto; }
+
+.menu__count {
+  margin: 0 0 2.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  font-variant-numeric: lining-nums; /* Georgia's old-style 0 reads like o */
+  color: var(--muted);
+}
+
+.menu__tile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 72px;
+  padding: 1.1rem 0.25rem;
+  border-top: 1px solid var(--gold-soft);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.menu__tile:last-child { border-bottom: 1px solid var(--gold-soft); }
+@media (hover: hover) {
+  .menu__tile:hover { background: var(--burgundy-tint); color: var(--text); }
+}
+
+.menu__tile svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--burgundy);
+  stroke-width: 1.4;
+}
+
+.menu__tile b { display: block; font-size: 1.1rem; }
+.menu__tile span { font-style: italic; color: var(--muted); font-size: 0.9rem; }

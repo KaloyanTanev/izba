@@ -1,0 +1,171 @@
+package views
+
+import (
+	"fmt"
+	"net/url"
+)
+
+const (
+	iconCamera = "M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"
+	iconPencil = "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"
+)
+
+templ Choose(p ChoosePage) {
+	@Layout(p.Page) {
+		<div class="page">
+			<h1 class="page-title">Add a wine</h1>
+			<nav class="choose" aria-label="Add a wine">
+				if p.ScanEnabled {
+					<a class="choose__row" href="/wines/scan">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ iconCamera }></path></svg>
+						<div><b>Scan a label</b><span>take photos and let the AI fill in the details</span></div>
+					</a>
+				} else {
+					<span class="choose__row choose__row--off" aria-disabled="true">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ iconCamera }></path></svg>
+						<div><b>Scan a label</b><span>take photos and let the AI fill in the details</span></div>
+					</span>
+				}
+				<a class="choose__row" href="/wines/new/form">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ iconPencil }></path></svg>
+					<div><b>Type it in</b><span>fill in the form yourself</span></div>
+				</a>
+			</nav>
+			if !p.ScanEnabled {
+				<p class="caption choose__note">Set AI_API_KEY to enable label scanning</p>
+			}
+		</div>
+	}
+}
+
+// ScanCamera is /wines/new when scanning is on: a live square viewfinder that
+// takes the front and then the back label, and starts the scan by itself
+// (camera.ts). The step text lives in camera.ts.
+templ ScanCamera(p ScanPage) {
+	@Layout(p.Page) {
+		<div class="page camera" id="camera">
+			<h1 class="visually-hidden">Scan a label</h1>
+			<div class="camera__step" aria-live="polite">
+				<p class="camera__kicker" id="camera-kicker">1 of 2</p>
+				<p class="camera__title" id="camera-title">Front label</p>
+				<p class="camera__hint" id="camera-hint">fit the label inside the frame</p>
+			</div>
+			<div class="camera__view">
+				<video id="camera-video" playsinline muted autoplay></video>
+				<div class="camera__frame" aria-hidden="true"></div>
+				<div class="camera__busy hidden" id="camera-busy">
+					<span class="camera__spinner" aria-hidden="true"></span>
+					<p>Sending the photos…</p>
+				</div>
+				<p class="camera__off hidden" id="camera-off" role="alert"></p>
+			</div>
+			<button type="button" class="camera__shutter" id="camera-shutter" aria-label="Take the photo" disabled></button>
+			<div class="camera__links" id="camera-links-front">
+				<a href="/wines/new/form">Type it in</a>
+				<a href="/wines/scan">Pick from photos</a>
+			</div>
+			<div class="camera__links hidden" id="camera-links-back">
+				<button type="button" class="camera__link" id="camera-retake">Retake front</button>
+				<button type="button" class="camera__link" id="camera-skip">Skip the back</button>
+			</div>
+		</div>
+	}
+}
+
+templ photoTile(id, label, hint string) {
+	<label class="scan-tile" for={ id }>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ iconCamera }></path></svg>
+		<b>{ label }</b>
+		<small>{ hint }</small>
+		<img id={ id + "-preview" } class="preview-img hidden" alt={ label + " preview" }/>
+		<input id={ id } type="file" name={ id } accept="image/*" data-preview={ id + "-preview" }/>
+	</label>
+}
+
+templ ScanUpload(p ScanPage) {
+	@Layout(p.Page) {
+		<div class="page">
+			<h1 class="page-title">Scan a label</h1>
+			if p.Error != "" {
+				<div class="error-box" role="alert">{ p.Error }</div>
+			}
+			<form class="form" method="post" action="/wines/scan" enctype="multipart/form-data">
+				<div class="scan-tiles">
+					@photoTile("front", "Front label", "tap to take or pick a photo")
+					@photoTile("back", "Back label", "tap to take or pick a photo")
+				</div>
+				<p class="caption">Add a front or back photo, or both.</p>
+				<label class="choice scan-use">
+					<input class="choice__input" type="checkbox" name="use_photos" value="on" checked/>
+					Use these photos for the wine
+				</label>
+				<div class="scan-actions">
+					<button type="submit" class="btn btn--primary">Scan</button>
+					<a class="btn btn--quiet" href="/wines/new/form">Type it in</a>
+				</div>
+			</form>
+		</div>
+	}
+}
+
+// ScanProgress is the polling element: scan.ts fetches data-poll every 2s and
+// swaps in the answer until it is a final state or names a page to go to.
+templ ScanProgress(token, stage string) {
+	<div
+		id="scan-status"
+		class="scan-wait"
+		role="status"
+		data-poll={ fmt.Sprintf("/wines/scan/%s/status", token) }
+	>
+		<svg class="scan-wait__glass" viewBox="0 0 60 80" aria-hidden="true">
+			<defs>
+				<clipPath id="scan-bowl"><path d="M12 4h36c0 22-4 36-18 38C16 40 12 26 12 4z"></path></clipPath>
+			</defs>
+			<g clip-path="url(#scan-bowl)"><rect class="wine" x="8" y="18" width="44" height="30"></rect></g>
+			<path class="outline" d="M12 4h36c0 22-4 36-18 38C16 40 12 26 12 4zM30 42v27M18 74h24"></path>
+		</svg>
+		<p>{ stage }</p>
+	</div>
+}
+
+templ ScanFailed(message string) {
+	<div id="scan-status" class="scan-error scan-done">
+		<div class="error-box" role="alert">{ message }</div>
+		<div class="scan-actions">
+			<a class="btn btn--primary" href="/wines/new">Try again</a>
+			<a class="btn btn--quiet" href="/wines/new/form">Type it in</a>
+		</div>
+	</div>
+}
+
+templ ScanWaiting(p ScanPage) {
+	@Layout(p.Page) {
+		<div class="page">
+			<h1 class="page-title">Scanning the label</h1>
+			@ScanProgress(p.Token, p.Stage)
+		</div>
+	}
+}
+
+templ ScanExpired(p Page) {
+	@Layout(p) {
+		<div class="page scan-done">
+			<h1 class="page-title">Scan not found</h1>
+			<p>This scan has expired.</p>
+			<a class="btn btn--primary" href="/wines/new">Back to add a wine</a>
+		</div>
+	}
+}
+
+templ ScanExisting(p ScanPage) {
+	@Layout(p.Page) {
+		<div class="page scan-done">
+			<h1 class="page-title">{ p.ExistingName }</h1>
+			<p>You already have this wine. Add bottles to it?</p>
+			<div class="scan-actions">
+				<a class="btn btn--primary" href={ templ.SafeURL(fmt.Sprintf("/map?wine=%d&add=1", p.ExistingID)) }>Yes, add bottles</a>
+				<a class="btn btn--quiet" href={ templ.SafeURL("/wines/new/form?scan=" + url.QueryEscape(p.Token) + "&existing=skip") }>No, it is a new wine</a>
+			</div>
+		</div>
+	}
+}

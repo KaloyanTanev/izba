@@ -1,0 +1,9 @@
+/data/
+node_modules/
+internal/web/static/dist/*
+!internal/web/static/dist/.keep
+.DS_Store
+.env
+test-results/
+playwright-report/
+screens/
