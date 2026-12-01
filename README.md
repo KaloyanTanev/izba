@@ -88,4 +88,5 @@ contributors. Geocoding: [Nominatim](https://nominatim.org).
 
 ## License
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE). If you run a modified version for other people, the AGPL asks you to
+share its source with them.

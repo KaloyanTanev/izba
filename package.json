@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "description": "Front-end sources for Izba; bundled by cmd/assets",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "maplibre-gl": "^6.19.0",
     "tom-select": "^2.7.0"
