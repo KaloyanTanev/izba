@@ -1,4 +1,5 @@
 name: Release
+run-name: Release (${{ inputs.bump }})
 
 # Run by hand from the Actions tab on main: bumps the version from the latest
 # vX.Y.Z tag, builds and pushes the kaloyantanev/izba image for amd64 and arm64,
