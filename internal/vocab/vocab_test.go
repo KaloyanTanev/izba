@@ -139,3 +139,25 @@ func TestTypeOfAndStyleOf(t *testing.T) {
 		t.Errorf("TypeName(RE) = %q", got)
 	}
 }
+
+func TestTypeLabelAndSweetnessChip(t *testing.T) {
+	for _, c := range []struct{ wineType, colour, subtype, category, want string }{
+		{"WH", "", "", "MS", "White · Semi-sweet"},
+		{"RE", "", "", "SD", "Red · Semi-dry"},
+		{"RE", "", "", "DR", "Red"},
+		{"WH", "", "", "", "White"},
+		{"DE", "white", "ice_wine", "SW", "White · Dessert · Ice wine · Sweet"},
+	} {
+		if got := TypeLabel(c.wineType, c.colour, c.subtype, c.category); got != c.want {
+			t.Errorf("TypeLabel(%s, %s) = %q, want %q", c.wineType, c.category, got, c.want)
+		}
+	}
+	for category, want := range map[string]string{"DR": "dry", "SD": "semi_dry", "FH": "semi_dry", "MS": "semi_sweet", "SW": "sweet", "": ""} {
+		if got := SweetnessChip(category); got != want {
+			t.Errorf("SweetnessChip(%q) = %q, want %q", category, got, want)
+		}
+		if want != "" && !SweetnessChips.Has(want) {
+			t.Errorf("chip %q is not in SweetnessChips", want)
+		}
+	}
+}

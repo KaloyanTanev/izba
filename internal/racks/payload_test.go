@@ -87,7 +87,7 @@ func TestPayloadKeysAndShape(t *testing.T) {
 	var bottles []map[string]json.RawMessage
 	_ = json.Unmarshal(top["bottles"], &bottles)
 	for _, k := range []string{"id", "row", "column", "position", "wineId", "url", "name", "year", "country", "countryName", "flag",
-		"region", "regionName", "colour", "styles", "subtype", "typeLabel", "great", "good", "body", "acidity", "tannin", "sweetness",
+		"region", "regionName", "colour", "styles", "subtype", "typeLabel", "sweetnessChip", "great", "good", "body", "acidity", "tannin", "sweetness",
 		"barrelMonths", "bottleMonths", "barrelSource", "bottleSource", "servingTempMin", "servingTempMax",
 		"decantMinutes", "drinkFrom", "drinkUntil", "opened"} {
 		if _, ok := bottles[0][k]; !ok {
@@ -196,8 +196,18 @@ func TestPayloadSubtypes(t *testing.T) {
 	r := e.rack(t, 2, 2)
 	e.place(t, wines.Input{Name: "Pet Nat", WineType: "SP", Colour: "orange", Subtype: "petnat", Category: "DR"}, r, 1, 1)
 	e.place(t, wines.Input{Name: "Plain", WineType: "RE", Category: "DR"}, r, 1, 2)
+	e.place(t, wines.Input{Name: "Sweetish", WineType: "WH", Category: "MS"}, r, 2, 1)
 	p, _ := e.Payload(ctx, r)
-	pet, plain := p.Bottles[0], p.Bottles[1]
+	pet, plain, sweetish := p.Bottles[0], p.Bottles[1], p.Bottles[2]
+	if sweetish.TypeLabel != "White · Semi-sweet" || sweetish.SweetnessChip == nil || *sweetish.SweetnessChip != "semi_sweet" {
+		t.Errorf("semi-sweet = %q %v", sweetish.TypeLabel, sweetish.SweetnessChip)
+	}
+	if plain.SweetnessChip == nil || *plain.SweetnessChip != "dry" {
+		t.Errorf("plain sweetness chip = %v", plain.SweetnessChip)
+	}
+	if len(p.SweetnessChips) != 4 || p.SweetnessChips[2] != [2]string{"semi_sweet", "Semi-sweet"} {
+		t.Errorf("sweetness chips = %v", p.SweetnessChips)
+	}
 	if pet.TypeLabel != "Orange · Sparkling · Pét-nat" || pet.Subtype == nil || *pet.Subtype != "petnat" {
 		t.Errorf("pet-nat = %q %v", pet.TypeLabel, pet.Subtype)
 	}

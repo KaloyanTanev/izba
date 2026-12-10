@@ -1,5 +1,5 @@
 // The filter card of the Cellar page: one line per kind of filter (Type,
-// Country, Food, Aging, Taste). A follow-up opens indented under what it
+// Sweetness, Country, Food, Aging, Taste). A follow-up opens indented under what it
 // refines: the regions of a picked country, the foods of a picked group, the
 // "at least" months of Aged, the slider of a picked taste scale. Every tap
 // filters at once. Matching itself is rack_filter.ts.
@@ -11,7 +11,8 @@
 // leave no bottle to show, given the other picks. Countries and foods in
 // "any of them" mode add up, so such a chip is judged on its own with the
 // other lines' picks: with Bulgaria picked, France greys out when no French
-// bottle fits. Type picks all must hold, so they are judged together.
+// bottle fits. Type and sweetness picks all must hold, so they are judged
+// together.
 
 import { button, el, format, t } from './dom'
 import {
@@ -29,7 +30,6 @@ const TASTE_SCALES: [TasteKey, string, string][] = [
   ['body', 'light', 'bold'],
   ['acidity', 'soft', 'acidic'],
   ['tannin', 'smooth', 'tannic'],
-  ['sweetness', 'dry', 'sweet'],
 ]
 const TASTE_DEFAULT = 3
 
@@ -83,6 +83,7 @@ export class Filters {
     const card = el('div', 'filter-card')
     card.append(
       this.typeLine(first),
+      this.sweetnessLine(first),
       this.countryLine(racks.flatMap((r) => r.bottles)),
       this.foodLine(first),
       this.agingLine(),
@@ -220,7 +221,7 @@ export class Filters {
     )
   }
 
-  // ---- the five lines -----------------------------------------------------
+  // ---- the six lines ------------------------------------------------------
 
   private typeLine(rack: CellarRack | undefined): HTMLElement {
     const parents = (rack?.typeChips ?? []).map(
@@ -238,6 +239,25 @@ export class Filters {
         parents,
         () => this.state.types,
         () => false,
+      ),
+    )
+  }
+
+  private sweetnessLine(rack: CellarRack | undefined): HTMLElement {
+    return this.line(
+      t('sweetness'),
+      this.chipRow(
+        ...(rack?.sweetnessChips ?? []).map(([key, label]) =>
+          this.chip(
+            label,
+            () => this.state.sweetness.has(key),
+            () => {
+              if (!this.state.sweetness.delete(key)) {
+                this.state.sweetness.add(key)
+              }
+            },
+          ),
+        ),
       ),
     )
   }

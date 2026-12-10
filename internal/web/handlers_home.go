@@ -58,6 +58,7 @@ type mapWine struct {
 	Flag        string      `json:"flag"`
 	RegionName  string      `json:"regionName"`
 	TypeKey     string      `json:"typeKey"`
+	TypeLabel   string      `json:"typeLabel"`
 	Colour      *string     `json:"colour"`
 	Styles      []string    `json:"styles"`
 	Producer    string      `json:"producer"`
@@ -88,7 +89,8 @@ func toMapWine(w wines.Wine) mapWine {
 	m := mapWine{
 		ID: w.ID, Name: w.Name, Year: w.Year, Country: w.Country, CountryName: w.Country,
 		TypeKey: typeKey(w.WineType, colour, styles), Colour: colour, Styles: styles,
-		Grapes: nonNil(w.Grapes), Bottles: len(w.Bottles), Slots: []string{}, Finished: len(w.Bottles) == 0,
+		TypeLabel: vocab.TypeLabel(w.WineType, w.Colour, w.Subtype, w.Category),
+		Grapes:    nonNil(w.Grapes), Bottles: len(w.Bottles), Slots: []string{}, Finished: len(w.Bottles) == 0,
 	}
 	if c, ok := geo.Country(w.Country); ok {
 		m.CountryName, m.Flag = c.Name, c.Flag

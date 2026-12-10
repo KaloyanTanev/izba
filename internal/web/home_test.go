@@ -22,6 +22,7 @@ type jsonWine struct {
 	Flag        string      `json:"flag"`
 	RegionName  string      `json:"regionName"`
 	TypeKey     string      `json:"typeKey"`
+	TypeLabel   string      `json:"typeLabel"`
 	Colour      *string     `json:"colour"`
 	Styles      []string    `json:"styles"`
 	Producer    string      `json:"producer"`
@@ -64,7 +65,7 @@ func homeFixture(t *testing.T, e *testEnv) (byName map[string]int64, rackID int6
 			NewWineryName: "Ahinora", NewWineryAddress: "Selanovtsi",
 		}),
 		"RegionOnly": mk(wines.Input{
-			Name: "RegionOnly", WineType: "WH", Category: "DR", Country: "BG",
+			Name: "RegionOnly", WineType: "WH", Category: "MS", Country: "BG",
 			PDORegionID: &vratsa, PDORegionSource: "manual",
 		}),
 		"CountryOnly": mk(wines.Input{Name: "CountryOnly", WineType: "SP", Category: "DR", Country: "FR", Colour: "white"}),
@@ -157,6 +158,9 @@ func TestWinesJSONFieldsAndFinished(t *testing.T) {
 		t.Errorf("regionName = %q", p.RegionName)
 	}
 
+	if p.TypeLabel != "Red" || got["RegionOnly"].TypeLabel != "White · Semi-sweet" {
+		t.Errorf("typeLabel: Pinned %q, RegionOnly %q", p.TypeLabel, got["RegionOnly"].TypeLabel)
+	}
 	if !got["RegionOnly"].Finished || got["RegionOnly"].Bottles != 0 {
 		t.Errorf("a wine with no bottles must be finished: %+v", got["RegionOnly"])
 	}

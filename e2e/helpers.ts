@@ -97,6 +97,23 @@ export async function tomPick(page: Page, id: string, text: string) {
 
 // Adds a wine by hand into the given slots of a rack.
 /** Picks a wine form chip (colour, style or "made as") by its label. */
+// Serves /cellar with only this rack, so the filter chips see exactly its
+// bottles (other specs share the server).
+export async function showOnlyRack(page: Page, id: number) {
+  await page.route('**/cellar', async (route) => {
+    const res = await route.fetch()
+    const html = (await res.text()).replace(
+      /(<script id="cellar-data" type="application\/json">)(.*?)(<\/script>)/s,
+      (_, open, json, close) => {
+        const data = JSON.parse(json)
+        data.racks = data.racks.filter((r: { id: number }) => r.id === id)
+        return open + JSON.stringify(data) + close
+      },
+    )
+    await route.fulfill({ response: res, body: html })
+  })
+}
+
 export async function pickChip(page: Page, label: string) {
   await page
     .locator('.choice-chip')
@@ -135,7 +152,15 @@ export async function addWine(
 /** Adds a red wine every Cellar filter can find (pairings, ageing, taste, a
  * drinking window), posting the wine form directly. A chip that would show
  * nothing is greyed out, so filter tests need one. */
-export async function addFullWine(page: Page, name: string, rackId: number, slot: [number, number], country = 'BG') {
+// `extra` overrides form fields, e.g. { category: 'MS' } for a semi-sweet one.
+export async function addFullWine(
+  page: Page,
+  name: string,
+  rackId: number,
+  slot: [number, number],
+  country = 'BG',
+  extra: Record<string, string> = {},
+) {
   const year = new Date().getFullYear()
   const res = await page.request.post('/wines', {
     maxRedirects: 0,
@@ -146,6 +171,7 @@ export async function addFullWine(page: Page, name: string, rackId: number, slot
       drink_from: String(year - 1), drink_until: String(year + 5),
       pairing_lamb: 'great', pairing_lean_fish: 'good',
       rack: String(rackId), slots: JSON.stringify([slot]),
+      ...extra,
     },
   })
   if (res.status() !== 303) {

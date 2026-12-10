@@ -239,6 +239,7 @@ function rowFor(w: MapWine): HTMLLIElement {
   meta.textContent = [
     w.year === null ? '' : String(w.year),
     where,
+    w.typeLabel,
     bottles,
     w.pin ? '' : 'no map pin',
   ]

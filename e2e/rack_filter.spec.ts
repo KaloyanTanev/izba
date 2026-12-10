@@ -17,7 +17,7 @@ function bottle(over: Partial<Bottle>): Bottle {
   return {
     id: 1, row: 1, column: 1, position: 'Row 1 · slot 1', wineId: 1, url: '/wines/1',
     name: 'Test', year: 2020, country: 'BG', countryName: 'Bulgaria', flag: null,
-    region: 'vratsa', regionName: 'Vratsa', colour: 'red', styles: ['still'], subtype: null, typeLabel: 'Red',
+    region: 'vratsa', regionName: 'Vratsa', colour: 'red', styles: ['still'], subtype: null, typeLabel: 'Red', sweetnessChip: 'dry',
     great: [], good: [], body: 3, acidity: 3, tannin: 3, sweetness: 1,
     barrelMonths: null, bottleMonths: null, barrelSource: null, bottleSource: null,
     servingTempMin: null, servingTempMax: null, decantMinutes: null,
@@ -150,4 +150,14 @@ test('every type pick must hold, subtypes included', () => {
   expect(matches(bottle({ styles: ['dessert'], subtype: 'ice_wine' }), d)).toBe(true)
   expect(matches(bottle({ colour: 'white', styles: ['dessert'], subtype: 'ice_wine' }), d)).toBe(false)
   expect(matches(bottle({ styles: ['dessert'], subtype: 'late_harvest' }), d)).toBe(false)
+})
+
+test('sweetness chips must all hold, and an unknown sweetness never matches', () => {
+  const s = state()
+  s.sweetness.add('semi_sweet')
+  expect(matches(bottle({ sweetnessChip: 'semi_sweet' }), s)).toBe(true)
+  expect(matches(bottle({ sweetnessChip: 'dry' }), s)).toBe(false)
+  expect(matches(bottle({ sweetnessChip: null }), s)).toBe(false)
+  s.sweetness.add('sweet')
+  expect(matches(bottle({ sweetnessChip: 'semi_sweet' }), s)).toBe(false)
 })

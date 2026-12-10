@@ -35,6 +35,7 @@ type Bottle struct {
 	Styles         []string `json:"styles"`
 	Subtype        *string  `json:"subtype"`
 	TypeLabel      string   `json:"typeLabel"`
+	SweetnessChip  *string  `json:"sweetnessChip"`
 	Great          []string `json:"great"`
 	Good           []string `json:"good"`
 	Body           *int     `json:"body"`
@@ -67,6 +68,7 @@ type RackPayload struct {
 	FoodCategories [][2]string       `json:"foodCategories"`
 	FoodGroups     []vocab.FoodGroup `json:"foodGroups"`
 	TypeChips      [][2]string       `json:"typeChips"`
+	SweetnessChips [][2]string       `json:"sweetnessChips"`
 	AgingSources   map[string]string `json:"agingSources"`
 	Bottles        []Bottle          `json:"bottles"`
 	// TypeSubtypes are the follow-up chips of the type chips that have any.
@@ -146,9 +148,10 @@ func (s *Service) payload(ctx context.Context, rack Rack, thumbs map[int64]strin
 		ID: rack.ID, Name: rack.Name, Location: rack.Location, Description: rack.Description,
 		Rows: rack.Rows, Columns: rack.Columns, Staggered: rack.Staggered,
 		FoodCategories: codeLabels(vocab.FoodCategories), FoodGroups: vocab.FoodGroups, TypeChips: codeLabels(vocab.TypeChips),
-		AgingSources: labelMap(vocab.AgingSources),
-		TypeSubtypes: map[string][][2]string{},
-		Bottles:      make([]Bottle, 0, len(rows)),
+		SweetnessChips: codeLabels(vocab.SweetnessChips),
+		AgingSources:   labelMap(vocab.AgingSources),
+		TypeSubtypes:   map[string][][2]string{},
+		Bottles:        make([]Bottle, 0, len(rows)),
 	}
 	for chip, subs := range vocab.TypeChipSubtypes() {
 		out.TypeSubtypes[chip] = codeLabels(subs)
@@ -221,9 +224,10 @@ func (s *Service) bottle(r q.ListRackBottlesRow, rack Rack, pairing map[string]s
 		WineID: r.WineID, URL: "/map?wine=" + strconv.FormatInt(r.WineID, 10),
 		Name: r.Name, Year: nullInt(r.Year),
 		Colour: vocab.ResolvedColour(r.WineType, r.Colour.String), Styles: vocab.Styles(r.WineType, r.Category),
-		Subtype:   nullStr(sql.NullString{String: r.Subtype, Valid: true}),
-		TypeLabel: vocab.TypeName(r.WineType, r.Colour.String, r.Subtype),
-		Great:     []string{}, Good: []string{},
+		Subtype:       nullStr(sql.NullString{String: r.Subtype, Valid: true}),
+		TypeLabel:     vocab.TypeLabel(r.WineType, r.Colour.String, r.Subtype, r.Category),
+		SweetnessChip: nullStr(sql.NullString{String: vocab.SweetnessChip(r.Category), Valid: true}),
+		Great:         []string{}, Good: []string{},
 		Body: nullInt(r.Body), Acidity: nullInt(r.Acidity), Tannin: nullInt(r.Tannin),
 		Sweetness:    vocab.SweetnessLevel(r.Category),
 		BarrelMonths: nullInt(r.BarrelMonths), BottleMonths: nullInt(r.BottleMonths),

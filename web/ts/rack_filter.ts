@@ -21,6 +21,8 @@ export type Bottle = {
   styles: string[]
   subtype: string | null
   typeLabel: string
+  /** dry, semi_dry, semi_sweet or sweet; null when unknown. */
+  sweetnessChip: string | null
   great: string[]
   good: string[]
   body: number | null
@@ -44,6 +46,8 @@ export type Bottle = {
 // group to its foods; none picked = all of the parent.
 export type FilterState = {
   types: Map<string, Set<string>>
+  /** Picked sweetness chips; every one must hold, like the type chips. */
+  sweetness: Set<string>
   countries: Map<string, Set<string>>
   food: Map<string, Set<string>>
   foodMode: 'any' | 'all'
@@ -70,6 +74,7 @@ export function emptyFilterState(
 ): FilterState {
   return {
     types: new Map(),
+    sweetness: new Set(),
     countries: new Map(),
     food: new Map(),
     foodMode: 'any',
@@ -90,6 +95,7 @@ export function cloneFilterState(s: FilterState): FilterState {
   return {
     ...s,
     types: copyPicks(s.types),
+    sweetness: new Set(s.sweetness),
     countries: copyPicks(s.countries),
     food: copyPicks(s.food),
     taste: { ...s.taste },
@@ -103,6 +109,7 @@ export function activeFilterCount(s: FilterState): number {
   return (
     s.types.size +
     sumSizes(s.types) +
+    s.sweetness.size +
     s.countries.size +
     sumSizes(s.countries) +
     s.food.size +
@@ -170,6 +177,16 @@ function matchesType(b: Bottle, s: FilterState): boolean {
   return true
 }
 
+// A wine has one sweetness, so two picked chips match nothing.
+function matchesSweetness(b: Bottle, s: FilterState): boolean {
+  for (const chip of s.sweetness) {
+    if (b.sweetnessChip !== chip) {
+      return false
+    }
+  }
+  return true
+}
+
 function atLeast(value: number | null, min: number): boolean {
   return min <= 0 || (value !== null && value >= min)
 }
@@ -232,6 +249,7 @@ export function matches(
   return (
     matchesFood(b, s) &&
     matchesType(b, s) &&
+    matchesSweetness(b, s) &&
     matchesPlace(b, s) &&
     matchesAging(b, s) &&
     matchesReady(b, s, year) &&

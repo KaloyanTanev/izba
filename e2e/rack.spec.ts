@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addFullWine, addWine, createRack, pickChip, pickType, watchErrors } from './helpers'
+import { addFullWine, addWine, createRack, pickChip, pickType, showOnlyRack, watchErrors } from './helpers'
 
 // The Cellar page on desktop. Specs share one server, so every selector is
 // scoped to the racks the test made.
@@ -296,20 +296,7 @@ test('cellar: chips that would show nothing are greyed out', async ({ page }) =>
   const id = await createRack(page, 'Grey rack', 2, 3)
   await addFullWine(page, 'Grey Red', id, [1, 1], 'FR')
   await addWine(page, { name: 'Grey White', type: 'White', rackId: id, slots: ['1,2'] })
-  // Other specs share the server: keep only this rack, so the chips see
-  // exactly these two bottles.
-  await page.route('**/cellar', async (route) => {
-    const res = await route.fetch()
-    const html = (await res.text()).replace(
-      /(<script id="cellar-data" type="application\/json">)(.*?)(<\/script>)/s,
-      (_, open, json, close) => {
-        const data = JSON.parse(json)
-        data.racks = data.racks.filter((r: { id: number }) => r.id === id)
-        return open + JSON.stringify(data) + close
-      },
-    )
-    await route.fulfill({ response: res, body: html })
-  })
+  await showOnlyRack(page, id)
   await page.goto('/cellar')
   const filters = page.locator('#cellar-filters')
   const chip = (name: string) => filters.getByRole('button', { name, exact: true })
@@ -347,5 +334,39 @@ test('cellar: chips that would show nothing are greyed out', async ({ page }) =>
   await expect(country('Bulgaria')).toBeDisabled()
   await chip('Meat').click()
   await expect(country('Bulgaria')).toBeEnabled()
+  done()
+})
+
+test('cellar: sweetness chips narrow by sweetness; the type label names it', async ({ page }) => {
+  const done = watchErrors(page)
+  const id = await createRack(page, 'Sweet rack', 2, 3)
+  await addFullWine(page, 'Dry Red', id, [1, 1])
+  await addFullWine(page, 'Semi White', id, [1, 2], 'BG', { wine_type: 'WH', colour: 'white', category: 'MS' })
+  await showOnlyRack(page, id)
+  await page.goto('/cellar')
+  const filters = page.locator('#cellar-filters')
+  const chip = (name: string) => filters.getByRole('button', { name, exact: true })
+
+  await expect(chip('Dry')).toBeEnabled()
+  await expect(chip('Semi-sweet')).toBeEnabled()
+  await expect(chip('Semi-dry')).toBeDisabled()
+  await expect(chip('Sweet')).toBeDisabled()
+  // Sweetness has its own chips now, not a taste slider.
+  await expect(chip('Sweetness')).toHaveCount(0)
+
+  await chip('Semi-sweet').click()
+  const matches = page.locator('.cellar__match')
+  await expect(matches).toHaveCount(1)
+  await expect(matches.first()).toContainText('Semi White')
+  await expect(matches.first()).toContainText('White · Semi-sweet')
+  // A wine has one sweetness, and no semi-sweet wine is red.
+  await expect(chip('Dry')).toBeDisabled()
+  await expect(chip('Red')).toBeDisabled()
+  await expect(chip('White')).toBeEnabled()
+
+  await page.goto('/map')
+  await expect(page.locator('.home__row', { hasText: 'Semi White' })).toContainText('White · Semi-sweet')
+  await expect(page.locator('.home__row', { hasText: 'Dry Red' })).toContainText('Red')
+  await expect(page.locator('.home__row', { hasText: 'Dry Red' })).not.toContainText('Dry ·')
   done()
 })

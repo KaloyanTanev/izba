@@ -17,6 +17,7 @@ export type CellarRack = {
   foodCategories: [string, string][]
   foodGroups: { code: string; label: string; foods: string[] }[]
   typeChips: [string, string][]
+  sweetnessChips: [string, string][]
   typeSubtypes: Record<string, [string, string][]>
   agingSources: Record<string, string>
   bottles: CellarBottle[]

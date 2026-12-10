@@ -10,6 +10,8 @@ export type MapWine = {
   flag: string
   regionName: string
   typeKey: string
+  /** "White · Semi-sweet": the type, plus the sweetness unless dry. */
+  typeLabel: string
   colour: string | null
   styles: string[]
   producer: string

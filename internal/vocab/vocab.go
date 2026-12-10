@@ -109,6 +109,8 @@ var (
 		{"red", "Red"}, {"white", "White"}, {"rose", "Rosé"}, {"orange", "Orange"},
 		{"sparkling", "Sparkling"}, {"dessert", "Dessert"}, {"fortified", "Fortified"},
 	}
+	// SweetnessChips are the sweetness filter chips of the Cellar page.
+	SweetnessChips = List{{"dry", "Dry"}, {"semi_dry", "Semi-dry"}, {"semi_sweet", "Semi-sweet"}, {"sweet", "Sweet"}}
 )
 
 // SubtypesOf is the subtypes of a wine type, in order; empty when it has none.
@@ -192,6 +194,25 @@ func TypeName(wineType, colour, subtype string) string {
 		}
 	}
 	return strings.Join(parts, " · ")
+}
+
+// TypeLabel is TypeName plus the sweetness when the wine isn't dry:
+// "White · Semi-sweet". Dry and unknown sweetness add nothing.
+func TypeLabel(wineType, colour, subtype, category string) string {
+	name := TypeName(wineType, colour, subtype)
+	if category == "" || category == "DR" {
+		return name
+	}
+	if name == "" {
+		return Categories.Label(category)
+	}
+	return name + " · " + Categories.Label(category)
+}
+
+// SweetnessChip is the sweetness chip a wine category falls under; feinherb
+// counts as semi-dry. "" when unknown.
+func SweetnessChip(category string) string {
+	return map[string]string{"DR": "dry", "SD": "semi_dry", "FH": "semi_dry", "MS": "semi_sweet", "SW": "sweet"}[category]
 }
 
 var sweetnessLevels = map[string]int{"DR": 1, "FH": 2, "SD": 2, "MS": 3, "SW": 5}
