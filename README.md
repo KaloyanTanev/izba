@@ -1,6 +1,6 @@
 # Izba
 
-A self-hosted wine cellar for your phone. *Izba* (изба) is Bulgarian for a wine cellar.
+A self-hosted wine cellar management. *Izba* (изба) is Bulgarian for a wine cellar.
 
 - **Add a wine by photographing its label.** An AI model reads the front and back
   labels and fills in the form: name, winery, grapes, region, pairings and more.
